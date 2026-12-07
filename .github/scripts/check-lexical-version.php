@@ -28,7 +28,7 @@ if (!\is_string($latest) || !preg_match('/^(\d+)\.(\d+)\.(\d+)$/', $latest, $rel
 [, $major, $minor, $patch] = array_map('intval', $declared);
 [, $latestMajor, $latestMinor, $latestPatch] = array_map('intval', $released);
 
-// Caret semantics: `^0.53.0` allows >=0.53.0 <0.54.0 (the leftmost non-zero part is frozen),
+// Caret semantics: `^0.54.0` allows >=0.54.0 <0.55.0 (the leftmost non-zero part is frozen),
 // `^1.2.3` allows >=1.2.3 <2.0.0.
 $satisfied = 0 === $major
     ? $latestMajor === 0 && $latestMinor === $minor && $latestPatch >= $patch
@@ -39,5 +39,5 @@ if ($satisfied) {
     exit(0);
 }
 
-echo "::error title=Lexical $latest is out::assets/package.json pins the Lexical packages to $constraint, which does not cover $latest. Read https://github.com/facebook/lexical/releases/tag/v$latest, bump the nine constraints and the documented importmap:require command, and verify with the browser suite.\n";
+echo "::error title=Lexical $latest is out::assets/package.json pins the Lexical packages to $constraint, which does not cover $latest. Read https://github.com/meta/lexical/releases/tag/v$latest, bump the nine constraints and the documented importmap:require command, and verify with the browser suite.\n";
 exit(1);

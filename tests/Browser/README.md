@@ -16,4 +16,4 @@ vendor/bin/phpunit --testsuite browser
 runs them in their own job. A failing test leaves a screenshot in `var/panther/screenshots/`.
 
 To try the bundle against another Lexical version, rebuild the harness with a constraint:
-`php tests/Browser/Harness/build.php '^0.54.0'`, then run the suite again.
+`php tests/Browser/Harness/build.php '^0.55.0'`, then run the suite again.
