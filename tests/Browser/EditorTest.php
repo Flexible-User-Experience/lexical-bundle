@@ -30,6 +30,28 @@ final class EditorTest extends BrowserTestCase
         self::assertSame('<p>Keep this text.</p>', $this->textareaValue($client));
     }
 
+    public function testMarkupOfOtherEditorsKeepsItsSpacesAndFormatsOnceEdited(): void
+    {
+        // What an earlier editor or Word for the web leaves behind: inline tags the model has no
+        // node for, and a format carried by a span around another span.
+        $legacy = '<p>is <strike>old</strike> now, <font color="red">red</font> text</p>'
+            .'<p><span style="font-weight:bold"><span>nested bold</span></span> and plain</p>';
+        $client = $this->openFixture(['value' => $legacy]);
+
+        self::assertSame($legacy, $this->textareaValue($client));
+
+        // The first edit stores the document the editor read: the tags are gone, the spaces
+        // around them and the outer span's format are not (Lexical below 0.54 read
+        // "isoldnow,redtext" and dropped the bold).
+        $this->asyncScript($client, <<<'JS'
+            const L = await import('lexical');
+            editor.update(() => { L.$getRoot().getLastChild().selectEnd(); L.$getSelection().insertText('!'); }, { discrete: true });
+            return true;
+            JS);
+
+        self::assertSame('<p>is old now, red text</p><p><strong>nested bold</strong> and plain!</p>', $this->textareaValue($client));
+    }
+
     public function testAnEditIsStoredAsSemanticHtml(): void
     {
         $client = $this->openFixture(['value' => '<p>Hello</p>']);
@@ -105,6 +127,22 @@ final class EditorTest extends BrowserTestCase
         $client->getMouse()->clickTo('[data-command="undo"]');
         $client->wait()->until(fn () => FixtureController::DEFAULT_VALUE === $this->textareaValue($client));
         self::assertSame(FixtureController::DEFAULT_VALUE, $this->textareaValue($client));
+    }
+
+    public function testTextTypedOnASelectedEmbedStartsAParagraphAfterIt(): void
+    {
+        $client = $this->openFixture();
+
+        // A click on the inert preview selects the embed itself, not a caret; what is typed
+        // next goes into a paragraph of its own right after it (Lexical below 0.54 put it at
+        // the very start of the document).
+        $client->getMouse()->clickTo('.lexical__iframe iframe');
+        $client->waitFor('.lexical__iframe.is-selected');
+        $client->getKeyboard()->sendKeys('x');
+
+        $client->wait()->until(fn () => FixtureController::DEFAULT_VALUE !== $this->textareaValue($client));
+        self::assertStringContainsString('</iframe><p>x</p><p>last paragraph</p>', $this->textareaValue($client));
+        self::assertStringStartsWith('<p>Hello ', $this->textareaValue($client));
     }
 
     public function testTheExtensionEventsFire(): void

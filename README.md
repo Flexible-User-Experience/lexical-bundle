@@ -55,7 +55,7 @@ Add the Lexical packages to your importmap at the constraint the bundle declares
 them together:
 
 ```console
-php bin/console importmap:require lexical@^0.53.0 @lexical/extension@^0.53.0 @lexical/rich-text@^0.53.0 @lexical/html@^0.53.0 @lexical/clipboard@^0.53.0 @lexical/list@^0.53.0 @lexical/link@^0.53.0 @lexical/history@^0.53.0 @lexical/utils@^0.53.0
+php bin/console importmap:require lexical@^0.54.0 @lexical/extension@^0.54.0 @lexical/rich-text@^0.54.0 @lexical/html@^0.54.0 @lexical/clipboard@^0.54.0 @lexical/list@^0.54.0 @lexical/link@^0.54.0 @lexical/history@^0.54.0 @lexical/utils@^0.54.0
 ```
 
 Those are the nine packages the controller imports. AssetMapper follows their own imports and adds
@@ -397,7 +397,7 @@ what PHPUnit alone cannot: mounting, the untouched stored value, the semantic ex
 trip, required and placeholder, the label, presets, the link modal and relative links, the Office
 paste clean-up, the clipboard, the extension events and the rendering filter. CI runs it on every
 push, and a weekly workflow fails when a Lexical release the bundle's constraint does not cover is
-out - the cue to read its release notes and bump (`php tests/Browser/Harness/build.php '^0.54.0'`
+out - the cue to read its release notes and bump (`php tests/Browser/Harness/build.php '^0.55.0'`
 rebuilds the harness against another constraint to try one).
 
 ## License

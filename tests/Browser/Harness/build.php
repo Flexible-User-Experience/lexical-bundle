@@ -9,7 +9,7 @@ declare(strict_types=1);
  * `php bin/console importmap:require` - and downloads them into assets/vendor/.
  *
  * Usage: php tests/Browser/Harness/build.php
- *        php tests/Browser/Harness/build.php '^0.54.0'   # another constraint, e.g. to try a bump
+ *        php tests/Browser/Harness/build.php '^0.55.0'   # another constraint, e.g. to try a bump
  */
 
 use FlexibleUx\LexicalBundle\Tests\Browser\Harness\HarnessKernel;

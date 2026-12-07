@@ -33,7 +33,7 @@ commented `config/packages/flexible_ux_lexical.yaml` in place; until it is merge
 recipe registers the bundle and nothing else. Without Flex, do the three steps manually:
 
 ```console
-php bin/console importmap:require lexical@^0.53.0 @lexical/extension@^0.53.0 @lexical/rich-text@^0.53.0 @lexical/html@^0.53.0 @lexical/clipboard@^0.53.0 @lexical/list@^0.53.0 @lexical/link@^0.53.0 @lexical/history@^0.53.0 @lexical/utils@^0.53.0
+php bin/console importmap:require lexical@^0.54.0 @lexical/extension@^0.54.0 @lexical/rich-text@^0.54.0 @lexical/html@^0.54.0 @lexical/clipboard@^0.54.0 @lexical/list@^0.54.0 @lexical/link@^0.54.0 @lexical/history@^0.54.0 @lexical/utils@^0.54.0
 ```
 
 ```json

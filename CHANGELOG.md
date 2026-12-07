@@ -5,6 +5,78 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-07
+
+### Added
+
+- Two browser tests pin the 0.54.0 fixes the bundle relies on from now on: markup of other
+  editors keeps its spaces and its nested-span formats once edited, and text typed on a selected
+  embed starts a paragraph after it. Both fail on 0.53.0 and pass on 0.54.0.
+
+### Changed
+
+- The Lexical packages in the bundle's importmap (`assets/package.json`) are bumped from `^0.53.0`
+  to `^0.54.0`, and the documented `importmap:require` command (README and `docs/index.md`) now
+  carries `^0.54.0`. No source file of the bundle had to change. Neither group of
+  [v0.54.0](https://github.com/meta/lexical/releases/tag/v0.54.0) breaking changes reaches the
+  bundle:
+  - *Markdown import reads emphasis beside CJK punctuation the CJK-friendly way*, with an options
+    object where `shouldPreserveNewLines` used to be (`@lexical/markdown`, `@lexical/mdast`). The
+    bundle stores HTML and loads neither package.
+  - *`@lexical/y`*, the experimental Yjs 14 collaboration binding published for the first time
+    in this release. Its breaking entries only concern applications that tracked its preview
+    builds, and the bundle does not use it.
+  Of the behaviour changes Lexical asks to check before upgrading, four reach the editor. None
+  of them changes the HTML stored for a document the editor already read correctly:
+  - *`@lexical/list` no longer writes `value` on every live list item.* Inside the editing
+    surface an `<li>` now carries the attribute only where the browser's own count would be
+    wrong (the item after one that only wraps a nested list), so an application stylesheet that
+    matches `li[value]` or reads `attr(value)` inside `.lexical__editable` no longer matches
+    there. The bundle's own stylesheets never did. The stored HTML is untouched: the export
+    still writes `<li value="1">`, the sanitizer still allows it and `lexical_content` still
+    renders it.
+  - *HTML import keeps the spaces around `<strike>`, `<font>`, `<small>`, `<big>` and the other
+    inline tags the model has no node for, and the format of a `<span>` around another `<span>`.*
+    Both are fixes for markup the editor did not write itself: the content of an earlier editor,
+    a paste from Word for the web. On 0.53.0
+    `<p>is <strike>old</strike> now, <font color="red">red</font> text</p>` was read as
+    `isoldnow,redtext` and stored like that at the first edit, and
+    `<span style="font-weight:bold"><span>nested bold</span></span>` lost its bold; on 0.54.0
+    they are read as `is old now, red text` and `<strong>nested bold</strong>`. A field nobody
+    edits keeps its stored string on either version.
+  - *Text typed while a block decorator is selected starts a paragraph of its own after it*
+    (meta/lexical#9876). The bundle's embed is such a node: with an embed selected by a click,
+    0.53.0 put the typed character at the very start of the document, 0.54.0 opens a paragraph
+    right after the embed.
+  - *An update that throws is discarded even when `onError` rethrows.* The controller's `onError`
+    logs and does not rethrow, so this only matters to a `lexical:pre-connect` listener that
+    swaps it for one that does: the failed update's changes no longer ride along with the next
+    one.
+  The rest does not apply. Typing at the edge of a link still lands outside it (`LinkNode`
+  declines text at its edges, which is what the restored `RangeSelection.insertText` behaviour
+  asks), the block container rules only exist under `NodeStructureExtension`, which the bundle
+  does not register, the exported HTML carries no `dir` for the `getTextDirection` change to
+  show in, `IframeNode`'s `importDOM` has no `forChild`, and the Markdown, code, table, mark and
+  `@lexical/yjs` changes concern packages the bundle does not load. Verified against 0.54.0
+  through AssetMapper's `importmap:require` and StimulusBundle's loader: the browser suite
+  passes (the fourteen existing tests pass on both versions), and by hand, as for the previous
+  bumps, the toolbar states, lists, indentation, alignment, `remove-format`, the link, iframe
+  and source modals, `undo` / `redo`, `cut` / `copy` of an embed and its paste back, a native
+  paste through the clipboard middleware, `paste-word` list rebuilding, the clipboard-denied
+  hint, the legacy and compact `toJSON()` forms and a Stimulus disconnect / reconnect cycle
+  behave as before, and typing at both edges of a link gives the same HTML on both versions.
+- A consuming application's `importmap.php` keeps the entries it has: the nine packages still
+  pull in 44 entries, none added and none removed, and re-running the documented
+  `importmap:require` command over a 0.53.0 map (or Flex doing it on `composer update`) re-pins
+  every one of them at 0.54.0 and leaves nothing behind; `@preact/signals-core` stays at 1.14.5.
+  An application that required Lexical packages of its own for an extension it registers through
+  `lexical:pre-connect` (`@lexical/markdown`, `@lexical/table`, ...) has to re-require those at
+  `^0.54.0` as well - Flex only re-pins the nine the bundle declares, and every `lexical` /
+  `@lexical/*` package has to be the same version - and is where the Markdown breaking change
+  above may apply.
+- The weekly `lexical-version-check` workflow points at `meta/lexical` for the release notes:
+  the repository moved from `facebook/lexical` (the old links still redirect).
+
 ## [1.1.0] - 2026-11-04
 
 ### Added
@@ -606,7 +678,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Core formatting: bold, italic, underline, strikethrough, bulleted list, numbered list,
   link and unlink, with a safe-scheme allowlist (`http`, `https`, `mailto`, `tel`).
 
-[Unreleased]: https://github.com/Flexible-User-Experience/lexical-bundle/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/Flexible-User-Experience/lexical-bundle/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/Flexible-User-Experience/lexical-bundle/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Flexible-User-Experience/lexical-bundle/compare/v1.0.5...v1.1.0
 [1.0.5]: https://github.com/Flexible-User-Experience/lexical-bundle/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/Flexible-User-Experience/lexical-bundle/compare/v1.0.3...v1.0.4
